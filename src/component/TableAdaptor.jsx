@@ -4,7 +4,7 @@ import { tabsDico } from "../utils/tabConfig";
 import { deleteData,searchData, updateData,createData } from "../utils/api.js";
 import EditableCell from "./Editablecell.jsx";
 
-const limit = 5;//le nombre de lignes qui s'affiche dans la table
+const baseLimit = 5;
 
 export default function TableAdaptor({activeTab,load,setLoad}){
     const [dataSource,setDataSource] = useState([]);
@@ -13,11 +13,15 @@ export default function TableAdaptor({activeTab,load,setLoad}){
     const [form] = Form.useForm();
     const [page,setPage] = useState(1);
     const [total,setTotal] = useState(0);
+    const [limit,setLimit] = useState(baseLimit);
 
     function isEditing(record){
         return record[tabsDico[activeTab].keyColumn] === editingKey;
     }
     function cancel(){
+        if(limit !== baseLimit){
+            setLimit(baseLimit);
+        }
         setEditingKey('');
     }
     const save = async (key)=>{
@@ -39,6 +43,7 @@ export default function TableAdaptor({activeTab,load,setLoad}){
                 await updateData(activeTab,{...bodyToSend});
                 setDataSource(newData);
                 setEditingKey('');
+                setLimit(limit-1);
             }else{
                 const newItem = {...row};
                 let bodyToSend= {};
@@ -74,10 +79,9 @@ export default function TableAdaptor({activeTab,load,setLoad}){
         for(let champ of tabsDico[activeTab].columns){
             newData[champ] = undefined;
         }
+        setLimit(limit+1);
         setDataSource([...dataSource,newData]);
         edit(newData);
-        
-        console.log(newData);
     }
     //set les data
     useEffect(()=>{
