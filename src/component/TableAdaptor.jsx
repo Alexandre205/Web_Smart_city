@@ -4,13 +4,16 @@ import { tabsDico } from "../utils/tabConfig";
 import { deleteData,searchData, updateData,createData } from "../utils/api.js";
 import EditableCell from "./Editablecell.jsx";
 
-
+const limit = 5;//le nombre de lignes qui s'affiche dans la table
 
 export default function TableAdaptor({activeTab,load,setLoad}){
     const [dataSource,setDataSource] = useState([]);
     const [columns,setColumns] = useState([]);
     const [editingKey,setEditingKey] = useState('');
     const [form] = Form.useForm();
+    const [page,setPage] = useState(1);
+    const [total,setTotal] = useState(0);
+
     function isEditing(record){
         return record[tabsDico[activeTab].keyColumn] === editingKey;
     }
@@ -56,7 +59,6 @@ export default function TableAdaptor({activeTab,load,setLoad}){
         form.setFieldsValue({...record});
         setEditingKey(record[tabsDico[activeTab].keyColumn]);
     }
-
     const handleDelete = async (key)=>{
         try{
             await deleteData(activeTab,key);
@@ -80,13 +82,17 @@ export default function TableAdaptor({activeTab,load,setLoad}){
     //set les data
     useEffect(()=>{
         async function getData(){
+            const offset = (page - 1) * limit;
             try{
-                let data = await searchData(activeTab,{});
+                let response = await searchData(activeTab,{offset:offset,limit:limit,withCount:true});
+                let data = response.data;
                 if(tabsDico[activeTab].traitementData){
                     data = tabsDico[activeTab].traitementData(data);
                 }
+                setTotal(response.total);
                 setDataSource(data);
             }catch(err){
+                setTotal(0);
                 setLoad({
                     loaded: true,
                     loading: false,
@@ -96,7 +102,7 @@ export default function TableAdaptor({activeTab,load,setLoad}){
             }
         }
         getData();
-    },[activeTab]);
+    },[activeTab,page]);
 
     // set les colonnes
     useEffect(()=>{
@@ -154,7 +160,17 @@ export default function TableAdaptor({activeTab,load,setLoad}){
     return (<div><h1>{activeTab}</h1>
         <Button onClick={()=>{handleAdd()}}> Ajouter </Button>
         <Form form={form}>
-            <Table components={{body:{cell:EditableCell}}} rowKey={tabsDico[activeTab].keyColumn} dataSource={dataSource} columns={columns} pagination={{pageSize:50}}></Table>
+            <Table 
+            components={{body:{cell:EditableCell}}} 
+            rowKey={tabsDico[activeTab].keyColumn} 
+            dataSource={dataSource} 
+            columns={columns} 
+            pagination={{
+                current:page,
+                pageSize:limit,
+                total,
+                onChange:(newPage)=>{setEditingKey(''),setPage(newPage)}
+            }}></Table>
         </Form>
     </div>);
 }
