@@ -7,6 +7,20 @@
   height: 1000px;
 }
 
+#buttonCard{
+  width: 280px;
+  height: 150px;
+  margin-left: 100px;
+  margin-top: 100px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  gap: 10px;
+
+}
 
 
 .loginInput {
