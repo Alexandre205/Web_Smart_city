@@ -1,7 +1,7 @@
 import {useNavigate} from "react-router-dom";
 import {Button} from "antd";
 import {useEffect, useState} from "react";
-import axios from "axios";
+import {appelSmartCityApi} from "../utils/api.js";
 
 export function LogoutButton(){
     const [hidden,setHidden] = useState(false);
@@ -11,13 +11,14 @@ export function LogoutButton(){
 
     const logout = async function(){
         if(jwt) {
-            await axios.post("http://localhost:3001/connexion/logout", {}, {
-               withCredentials:true
-            });
-            localStorage.removeItem("token");
-
-            setJWT(null);
-            navigate("/");
+            try {
+                await appelSmartCityApi("post", "connexion/logout", {});
+                localStorage.removeItem("token");
+                setJWT(null);
+                navigate("/");
+            } catch (err) {
+                console.error("Erreur logout :", err.message);
+            }
         }
     }
 

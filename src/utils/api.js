@@ -3,12 +3,13 @@ import { backOff } from "exponential-backoff";
 
 
 export const appelSmartCityApi = async(method,path,{params={},body={},pathSegment})=> {
+    let version = "v1";
     try {
         const jwt = localStorage.getItem("token");
         const reponse = await backOff(() =>
                 axios({
                     method: method,
-                    url: `http://localhost:3001/${path}${(pathSegment ? `/${encodeURIComponent(pathSegment)}` : '')}`,
+                    url: `http://localhost:3001/${version}/${path}${(pathSegment ? `/${encodeURIComponent(pathSegment)}` : '')}`,
                     params: params,
                     data: body,
                     headers: {
@@ -36,7 +37,7 @@ export const appelSmartCityApi = async(method,path,{params={},body={},pathSegmen
                 try {
                     const res = await axios({
                         method: "post",
-                        url: "http://localhost:3001/connexion/refresh",
+                        url: `http://localhost:3001/${version}/connexion/refresh`,
                         data: {id: admin.id, status: admin.status},
                         withCredentials: true
                     })
@@ -45,7 +46,7 @@ export const appelSmartCityApi = async(method,path,{params={},body={},pathSegmen
                     const retryCall = await backOff(() =>
                             axios({
                                 method: method,
-                                url: `http://localhost:3001/${path}${(pathSegment ? `/${encodeURIComponent(pathSegment)}` : '')}`,
+                                url: `http://localhost:3001/${version}/${path}${(pathSegment ? `/${encodeURIComponent(pathSegment)}` : '')}`,
                                 params: params,
                                 data: body,
                                 headers: {
@@ -65,11 +66,12 @@ export const appelSmartCityApi = async(method,path,{params={},body={},pathSegmen
                     )
                     return retryCall.data;
                 } catch (err) {
-                    console.error("le refresh token est pas valable lol");
+                    console.error(err.response);
                     throw err;
                 }
             }else{
-                // mettre erreur
+                console.error("Echec de la récupération des infos admin");
+                throw err;
             }
 
         }
