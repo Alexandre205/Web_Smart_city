@@ -1,10 +1,10 @@
-import { Button, Table, Popconfirm, Form } from "antd";
+import { Button, Table, Popconfirm, Form, Input } from "antd";
 import { useEffect,useState } from "react";
 import { tabsDico } from "../utils/tabConfig";
 import { deleteData,searchData, updateData,createData } from "../utils/api.js";
 import EditableCell from "./Editablecell.jsx";
 
-const baseLimit = 5;
+const baseLimit = 3;
 
 export default function TableAdaptor({activeTab,load,setLoad}){
     const [dataSource,setDataSource] = useState([]);
@@ -14,6 +14,9 @@ export default function TableAdaptor({activeTab,load,setLoad}){
     const [page,setPage] = useState(1);
     const [total,setTotal] = useState(0);
     const [limit,setLimit] = useState(baseLimit);
+    const [filters, setFilters] = useState({});
+
+    
 
     function isEditing(record){
         return record[tabsDico[activeTab].keyColumn] === editingKey;
@@ -37,27 +40,28 @@ export default function TableAdaptor({activeTab,load,setLoad}){
                 });
                 const newItem = newData[index];
                 let bodyToSend= {};
-                for(let i = 0;i<tabsDico[activeTab].columns.length;i++){
-                    bodyToSend[tabsDico[activeTab].columnsToSend[i]] = newItem[tabsDico[activeTab].columns[i]];
+                for (const column in tabsDico[activeTab].columnsApi) {
+                    bodyToSend[tabsDico[activeTab].columnsApi[column]] = newItem[column];
                 }
                 await updateData(activeTab,{...bodyToSend});
                 setDataSource(newData);
                 setEditingKey('');
-                setLimit(limit-1);
+                setLimit(baseLimit);
             }else{
                 const newItem = {...row};
                 let bodyToSend= {};
-                for(let i = 0;i<tabsDico[activeTab].columns.length;i++){
-                    bodyToSend[tabsDico[activeTab].columnsToSend[i]] = newItem[tabsDico[activeTab].columns[i]];
+                for (const column in tabsDico[activeTab].columnsApi) {
+                    bodyToSend[tabsDico[activeTab].columnsApi[column]] = newItem[column];
                 }
                 const response = await createData(activeTab,{...bodyToSend});
                 newItem[tabsDico[activeTab].keyColumn] = response[tabsDico[activeTab].keyColumn];
                 newData[index] = newItem;
+                setLimit(baseLimit);
                 setDataSource(newData);
                 setEditingKey('');
             }
         }catch(err){
-            console.log(err.message)
+            console.error(err.message)
         }
     }
     function edit(record){
@@ -88,7 +92,7 @@ export default function TableAdaptor({activeTab,load,setLoad}){
         async function getData(){
             const offset = (page - 1) * limit;
             try{
-                let response = await searchData(activeTab,{offset:offset,limit:limit,withCount:true});
+                let response = await searchData(activeTab,{offset:offset,limit:limit,withCount:true,...filters});
                 let data = response.data;
                 if(tabsDico[activeTab].traitementData){
                     data = tabsDico[activeTab].traitementData(data);
@@ -106,14 +110,62 @@ export default function TableAdaptor({activeTab,load,setLoad}){
             }
         }
         getData();
-    },[activeTab,page]);
+    },[activeTab,page,filters]);
 
     // set les colonnes
     useEffect(()=>{
         let cols = [];
         for(let col of tabsDico[activeTab].columns){
             const editable = col===tabsDico[activeTab].keyColumn?false:true
-            cols.push({title: col,dataIndex: col,key: col,editable:editable});
+            cols.push({
+                title: col,
+                dataIndex: col,
+                key: col,
+                editable:editable,
+                filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }) => (
+                    <>
+                        <Input
+                            value={selectedKeys[0]}
+                            onChange={e =>
+                                setSelectedKeys(e.target.value ? [e.target.value] : [])
+                            }
+                            onPressEnter={() => {
+                                console.log(selectedKeys[0]);
+                                confirm();
+                                setFilters(prev => ({
+                                ...prev,
+                                [tabsDico[activeTab].columnsApi[col]]: selectedKeys[0]
+                            }));
+                        }}
+                        />
+                        <Button
+                            onClick={() => {
+                                confirm();
+                                setPage(1);
+                                setFilters(prev => ({
+                                ...prev,
+                                [col]: selectedKeys[0]
+                                }));
+                            }}
+                        >
+                        Rechercher
+                        </Button>
+                        <Button
+                            onClick={() => {
+                                clearFilters();
+                                setFilters(prev => {
+                                    const newFilters = { ...prev };
+                                    delete newFilters[col]; //supprime un champs d'un objet
+                                    return newFilters;
+                                });
+                                confirm();
+                            }}
+                        >
+                        Reset
+                        </Button>
+                    </>
+                    ),
+            });
         }
         cols.push({title:'update', dataIndex:'update', key:'update',editable:false,render: (_, record) => {
                 const editable = isEditing(record);
