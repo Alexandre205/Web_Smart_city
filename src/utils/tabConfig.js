@@ -50,7 +50,8 @@ export const tabsDico = {
             'addresse_depart',
             'addresse_arrivee',
             'coordonnee_depart',
-            'coordonnee_arrivee'
+            'coordonnee_arrivee',
+            'vehicule'
         ],
         columnsApi: {
             trajet_id: 'trajetId',
@@ -59,7 +60,8 @@ export const tabsDico = {
             addresse_depart: 'addresseDepart',
             addresse_arrivee: 'addresseArrivee',
             coordonnee_depart: 'coordonneeDepart',
-            coordonnee_arrivee: 'coordonneeArrivee'
+            coordonnee_arrivee: 'coordonneeArrivee',
+            vehicule: 'vehiculeId'
         },
         keyColumn: 'trajet_id',
         traitementData: data =>
