@@ -4,7 +4,7 @@ import { tabsDico } from "../utils/tabConfig";
 import { deleteData,searchData, updateData,createData } from "../utils/api.js";
 import EditableCell from "./Editablecell.jsx";
 
-const baseLimit = 3;
+const baseLimit = 5;
 
 export default function TableAdaptor({activeTab,load,setLoad}){
     const [dataSource,setDataSource] = useState([]);
@@ -139,12 +139,13 @@ export default function TableAdaptor({activeTab,load,setLoad}){
                         }}
                         />
                         <Button
+                            type='primary'
                             onClick={() => {
                                 confirm();
                                 setPage(1);
                                 setFilters(prev => ({
                                 ...prev,
-                                [col]: selectedKeys[0]
+                                [tabsDico[activeTab].columnsApi[col]]: selectedKeys[0]
                                 }));
                             }}
                         >
