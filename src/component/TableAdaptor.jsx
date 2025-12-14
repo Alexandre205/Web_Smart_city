@@ -4,17 +4,24 @@ import { tabsDico } from "../utils/tabConfig";
 import { deleteData,searchData, updateData,createData } from "../utils/api.js";
 import EditableCell from "./Editablecell.jsx";
 
-
+const baseLimit = 5;
 
 export default function TableAdaptor({activeTab,load,setLoad}){
     const [dataSource,setDataSource] = useState([]);
     const [columns,setColumns] = useState([]);
     const [editingKey,setEditingKey] = useState('');
     const [form] = Form.useForm();
+    const [page,setPage] = useState(1);
+    const [total,setTotal] = useState(0);
+    const [limit,setLimit] = useState(baseLimit);
+
     function isEditing(record){
         return record[tabsDico[activeTab].keyColumn] === editingKey;
     }
     function cancel(){
+        if(limit !== baseLimit){
+            setLimit(baseLimit);
+        }
         setEditingKey('');
     }
     const save = async (key)=>{
@@ -36,6 +43,7 @@ export default function TableAdaptor({activeTab,load,setLoad}){
                 await updateData(activeTab,{...bodyToSend});
                 setDataSource(newData);
                 setEditingKey('');
+                setLimit(limit-1);
             }else{
                 const newItem = {...row};
                 let bodyToSend= {};
@@ -56,7 +64,6 @@ export default function TableAdaptor({activeTab,load,setLoad}){
         form.setFieldsValue({...record});
         setEditingKey(record[tabsDico[activeTab].keyColumn]);
     }
-
     const handleDelete = async (key)=>{
         try{
             await deleteData(activeTab,key);
@@ -72,21 +79,24 @@ export default function TableAdaptor({activeTab,load,setLoad}){
         for(let champ of tabsDico[activeTab].columns){
             newData[champ] = undefined;
         }
+        setLimit(limit+1);
         setDataSource([...dataSource,newData]);
         edit(newData);
-        
-        console.log(newData);
     }
     //set les data
     useEffect(()=>{
         async function getData(){
+            const offset = (page - 1) * limit;
             try{
-                let data = await searchData(activeTab,{});
+                let response = await searchData(activeTab,{offset:offset,limit:limit,withCount:true});
+                let data = response.data;
                 if(tabsDico[activeTab].traitementData){
                     data = tabsDico[activeTab].traitementData(data);
                 }
+                setTotal(response.total);
                 setDataSource(data);
             }catch(err){
+                setTotal(0);
                 setLoad({
                     loaded: true,
                     loading: false,
@@ -96,7 +106,7 @@ export default function TableAdaptor({activeTab,load,setLoad}){
             }
         }
         getData();
-    },[activeTab]);
+    },[activeTab,page]);
 
     // set les colonnes
     useEffect(()=>{
@@ -154,7 +164,17 @@ export default function TableAdaptor({activeTab,load,setLoad}){
     return (<div><h1>{activeTab}</h1>
         <Button onClick={()=>{handleAdd()}}> Ajouter </Button>
         <Form form={form}>
-            <Table components={{body:{cell:EditableCell}}} rowKey={tabsDico[activeTab].keyColumn} dataSource={dataSource} columns={columns} pagination={{pageSize:50}}></Table>
+            <Table 
+            components={{body:{cell:EditableCell}}} 
+            rowKey={tabsDico[activeTab].keyColumn} 
+            dataSource={dataSource} 
+            columns={columns} 
+            pagination={{
+                current:page,
+                pageSize:limit,
+                total,
+                onChange:(newPage)=>{setEditingKey(''),setPage(newPage)}
+            }}></Table>
         </Form>
     </div>);
 }
