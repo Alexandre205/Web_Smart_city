@@ -23,7 +23,7 @@ export function LogoutButton(){
     }
 
     useEffect(() => {
-            if (jwt == null) {
+            if (jwt === null) {
                 setHidden(true);
             } else {
                 setHidden(false);
