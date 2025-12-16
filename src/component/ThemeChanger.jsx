@@ -12,6 +12,14 @@ export const ThemeChanger = ({children}) =>{
     const [theme,setTheme] = useState(getThemeCookie() || "light");
 
     useEffect(() => {
+        if (theme === "light") {
+            document.documentElement.style.setProperty('--bg-color', 'white');
+            document.documentElement.style.setProperty('--text-color', 'black');
+        } else {
+            document.documentElement.style.setProperty('--bg-color', '#121212');
+            document.documentElement.style.setProperty('--text-color', 'white');
+        }
+
         const root = document.getElementById("root");
         root.classList.remove("light", "dark");
         root.classList.add(theme);
