@@ -30,6 +30,18 @@ body {
   min-height: 100vh;
 }
 
+#root.light {
+  background-color: white;
+  color: black;
+}
+
+#root.dark {
+  background-color: #121212;
+  color: white;
+}
+
+
+
 h1 {
   font-size: 3.2em;
   line-height: 1.1;

@@ -3,7 +3,10 @@ import router from './route/Router.jsx';
 import './App.css';
 
 function App() {
-  return <RouterProvider router={router}/>
+
+  return (
+       <RouterProvider router={router}/>
+  );
 }
 
 export default App
