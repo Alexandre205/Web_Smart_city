@@ -4,20 +4,23 @@
   font-weight: 400;
 
   color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#root {
-  height: 100%;
+html, body, #root {
+  height: 100%;       /* assure que tout prend 100% de la hauteur */
   margin: 0;
   padding: 0;
 }
+
+body {
+  display: flex;
+  flex-direction: column; /* si tu veux que les enfants s’empilent verticalement */
+}
+
 
 a {
   font-weight: 500;
