@@ -5,16 +5,16 @@ export const ThemeChanger = ({children}) =>{
 
     const getThemeCookie = () => {
         const cookies = document.cookie.split("; ");
-        const themeCookie = cookies.find(cookie => cookie.startsWith("theme ="));
+        const themeCookie = cookies.find(cookie => cookie.startsWith("root="));
         return themeCookie ? themeCookie.split("=")[1] : null;
     }
 
     const [theme,setTheme] = useState(getThemeCookie() || "light");
 
     useEffect(() => {
-        const body = document.getElementById("body");
-        body.classList.remove("light", "dark");
-        body.classList.add(theme);
+        const root = document.getElementById("root");
+        root.classList.remove("light", "dark");
+        root.classList.add(theme);
     }, [theme]);
     const onThemeClick = () => {
         const newTheme = theme === "light" ? "dark" : "light";

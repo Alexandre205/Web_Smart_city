@@ -13,6 +13,12 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
 a {
   font-weight: 500;
   color: #646cff;
@@ -30,12 +36,12 @@ body {
   min-height: 100vh;
 }
 
-body.light {
+#root.light {
   background-color: white;
   color: black;
 }
 
-body.dark {
+#root.dark {
   background-color: #121212;
   color: white;
 }
