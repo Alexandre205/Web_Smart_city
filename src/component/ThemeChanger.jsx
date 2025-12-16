@@ -5,7 +5,7 @@ export const ThemeChanger = ({children}) =>{
 
     const getThemeCookie = () => {
         const cookies = document.cookie.split("; ");
-        const themeCookie = cookies.find(cookie => cookie.startsWith("theme ="));
+        const themeCookie = cookies.find(cookie => cookie.startsWith("root="));
         return themeCookie ? themeCookie.split("=")[1] : null;
     }
 
