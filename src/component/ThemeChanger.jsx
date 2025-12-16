@@ -12,9 +12,9 @@ export const ThemeChanger = ({children}) =>{
     const [theme,setTheme] = useState(getThemeCookie() || "light");
 
     useEffect(() => {
-        const body = document.getElementById("body");
-        body.classList.remove("light", "dark");
-        body.classList.add(theme);
+        const root = document.getElementById("root");
+        root.classList.remove("light", "dark");
+        root.classList.add(theme);
     }, [theme]);
     const onThemeClick = () => {
         const newTheme = theme === "light" ? "dark" : "light";

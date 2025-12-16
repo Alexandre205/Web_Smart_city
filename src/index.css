@@ -30,12 +30,12 @@ body {
   min-height: 100vh;
 }
 
-body.light {
+#root.light {
   background-color: white;
   color: black;
 }
 
-body.dark {
+#root.dark {
   background-color: #121212;
   color: white;
 }
