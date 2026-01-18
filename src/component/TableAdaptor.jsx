@@ -184,7 +184,7 @@ export default function TableAdaptor({activeTab,load,setLoad}){
                 );
         }});
         cols.push({title:'delete', dataIndex:'delete', key:'delete',editable:false,render:(text,record)=>{
-            return <Popconfirm title="Supprimer ?" onConfirm={()=>handleDelete(record[tabsConfig.keyColumn])}><Button>Delete</Button></Popconfirm>
+            return <Popconfirm title="Supprimer ?" onConfirm={()=>handleDelete(record[tabsConfig.keyColumn])}><Button disabled={editingKey !== ''}>Delete</Button></Popconfirm>
         }});
         const mergedColumns = cols.map(col => {
             if (!col.editable) {
@@ -213,7 +213,7 @@ export default function TableAdaptor({activeTab,load,setLoad}){
     if(load.loading === true){return(<p>Chargement en cours</p>)}
     if(load.error){return(<p>{load.errorMessage}</p>)}
     return (<div><h1>{activeTab}</h1>
-        <Button onClick={()=>{handleAdd()}}> Ajouter </Button>
+        <Button onClick={()=>{handleAdd()}} disabled={editingKey !== ''}> Ajouter </Button>
         <Form form={form}>
             <Table 
             components={{body:{cell:EditableCell}}} 
