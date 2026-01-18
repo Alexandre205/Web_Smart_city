@@ -25,6 +25,9 @@ export default function TableAdaptor({activeTab,load,setLoad}){
         if(limit !== baseLimit){
             setLimit(baseLimit);
         }
+        setDataSource(prevData => {
+            return prevData.filter(item => item[tabsConfig.keyColumn] !== undefined);
+        });
         setEditingKey('');
     }
     const save = async (key)=>{
