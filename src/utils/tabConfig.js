@@ -4,7 +4,7 @@ export const tabsDico = {
     utilisateur: {
         columns: ['id','nom','prenom','email','telephone'],
         columnsApi: {
-            id: 'id',
+            id: 'utilisateurId',
             nom: 'nom',
             prenom: 'prenom',
             email: 'mail',
